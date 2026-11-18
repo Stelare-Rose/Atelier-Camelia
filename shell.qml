@@ -1,15 +1,16 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
+import Quickshell.Io
 import qs.config
 import qs.components
 import qs.services
 import qs.modules.bar
 import qs.modules.notifications
 import qs.modules.launcher
-import Quickshell.Io
 
 ShellRoot {
+  Component.onCompleted: Wallpaper.apply()
   Variants {
     model: Quickshell.screens
 
@@ -46,26 +47,51 @@ ShellRoot {
             VolumeItem {}
             Battery {}
             Clock {}
+            ThemeToggle { anchors.verticalCenter: parent.verticalCenter }
           }
         }
       }
 
-       Bar {
-         id: bottomBar
-         screen: screenScope.modelData
-         edge: Bar.Bottom
+      Bar {
+        id: bottomBar
+        screen: screenScope.modelData
+        edge: Bar.Bottom
 
-         Text { text: "bottom"; color: Theme.foreground }
-       }
+        Text { text: "bottom"; color: Theme.foreground }
+      }
 
-       NotificationPopups {
-         popups: topBar.popups
-         screen: screenScope.modelData
-         visible: screenScope.modelData.name === Niri.focusedOutput
-         topBar: topBar
-       }
-
-     }
+      NotificationPopups {
+        screen: screenScope.modelData
+        visible: screenScope.modelData.name === Niri.focusedOutput
+        topBar: topBar
+        popups: topBar.popups
+      }
+    }
   }
-       LauncherWindow {}
+
+  LauncherWindow {}
+
+  IpcHandler {
+    target: "launcher"
+
+    function toggle(): void {
+      Launcher.toggle("apps");
+    }
+
+    function toggleClipboard(): void {
+      Launcher.toggle("clipboard");
+    }
+
+    function close(): void {
+      Launcher.close();
+    }
+  }
+
+  IpcHandler {
+    target: "theme"
+
+    function toggle(): void {
+      ColorScheme.toggle();
+    }
+  }
 }
