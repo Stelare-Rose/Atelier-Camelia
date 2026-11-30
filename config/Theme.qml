@@ -87,7 +87,7 @@ Singleton {
   readonly property int revealDuration: 200
   readonly property int hideDelay: 400
 
-  readonly property string fontSans: "Nunito"
+  readonly property string fontSans: "Sniglet"
   readonly property string fontHeading: "Fredoka"
   readonly property string fontMono: "MonaspiceNe Nerd Font Propo"
 

@@ -91,7 +91,8 @@ Rectangle {
     StyledText {
       Layout.fillWidth: true
       text: root.device.name ?? ""
-      font.bold: root.device.connected
+      font.family: Theme.fontHeading
+      font.weight: root.device.connected ? 600 : 400
       elide: Text.ElideRight
     }
 

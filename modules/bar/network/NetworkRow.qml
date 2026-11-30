@@ -83,7 +83,8 @@ Rectangle {
       StyledText {
         Layout.fillWidth: true
         text: root.network.ssid
-        font.bold: root.network.active
+        font.family: Theme.fontHeading
+        font.weight: root.network.active ? 600 : 400
         elide: Text.ElideRight
       }
 

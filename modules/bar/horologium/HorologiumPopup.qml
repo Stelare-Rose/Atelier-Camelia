@@ -26,7 +26,8 @@ BarPopup {
     StyledText {
       Layout.fillWidth: true
       text: Horologium.active ? Horologium.eventName : "No active event"
-      font.bold: true
+      font.family: Theme.fontHeading
+      font.weight: 600
       font.pixelSize: Theme.sizeLarge
       elide: Text.ElideRight
     }

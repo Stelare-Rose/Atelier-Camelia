@@ -168,7 +168,8 @@ Item {
           StyledText {
             Layout.fillWidth: true
             text: root.notification?.summary ?? ""
-            font.bold: true
+            font.family: Theme.fontHeading
+            font.weight: 600
             elide: Text.ElideRight
           }
 

@@ -36,7 +36,8 @@ BarPopup {
       StyledText {
         Layout.fillWidth: true
         text: "Wi-Fi"
-        font.bold: true
+        font.family: Theme.fontHeading
+        font.weight: 600
       }
 
       StyledText {

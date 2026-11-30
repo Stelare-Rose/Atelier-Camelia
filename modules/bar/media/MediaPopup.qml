@@ -73,7 +73,8 @@ BarPopup {
         StyledText {
           Layout.fillWidth: true
           text: root.player?.trackTitle ?? ""
-          font.bold: true
+          font.family: Theme.fontHeading
+          font.weight: 600
           elide: Text.ElideRight
         }
 
