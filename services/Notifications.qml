@@ -2,6 +2,7 @@ pragma Singleton
 
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import Quickshell.Services.Notifications
 
 Singleton {
@@ -15,6 +16,13 @@ Singleton {
 
     // Used when the app doesn't specify a timeout
     property int defaultTimeout: 5000
+
+    // Do-not-disturb: notifications are still tracked, just not shown as popups
+    property bool muted: false
+
+    function toggleMute() {
+        muted = !muted;
+    }
 
     function hidePopup(notification) {
         popups = popups.filter(item => item !== notification);
@@ -31,7 +39,24 @@ Singleton {
             // Untracked notifications are discarded immediately
             notification.tracked = true;
             notification.closed.connect(() => root.hidePopup(notification));
-            root.popups = [notification].concat(root.popups);
+            if (!root.muted)
+                root.popups = [notification].concat(root.popups);
+        }
+    }
+
+    IpcHandler {
+        target: "notifications"
+
+        function toggleMute(): void {
+            root.toggleMute();
+        }
+
+        function mute(): void {
+            root.muted = true;
+        }
+
+        function unmute(): void {
+            root.muted = false;
         }
     }
 }

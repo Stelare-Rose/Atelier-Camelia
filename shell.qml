@@ -50,6 +50,7 @@ ShellRoot {
             VolumeItem {}
             Battery {}
             Clock {}
+            NotificationToggle { anchors.verticalCenter: parent.verticalCenter }
             ThemeToggle { anchors.verticalCenter: parent.verticalCenter }
           }
         }
