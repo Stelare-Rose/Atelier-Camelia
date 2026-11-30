@@ -51,15 +51,6 @@ Singleton {
 
   readonly property QtObject _neutrals: dark ? _dark : _light
 
-  readonly property color foam: _neutrals.foam
-  readonly property color cream: _neutrals.cream
-  readonly property color base: _neutrals.base
-  readonly property color tea: _neutrals.tea
-  readonly property color subtext2: _neutrals.subtext2
-  readonly property color subtext1: _neutrals.subtext1
-  readonly property color text: _neutrals.text
-  readonly property color highlight: _neutrals.highlight
-
   readonly property color strawberry: _accents.strawberry
   readonly property color orange: _accents.orange
   readonly property color lemon: _accents.lemon
@@ -125,6 +116,26 @@ Singleton {
   readonly property int launcherItemHeight: 44
   readonly property int launcherIconSize: 24
   readonly property int launcherVisibleItems: 8
+
+  readonly property int colorTransition: 300
+
+  property color foam: _neutrals.foam
+  property color cream: _neutrals.cream
+  property color base: _neutrals.base
+  property color tea: _neutrals.tea
+  property color subtext2: _neutrals.subtext2
+  property color subtext1: _neutrals.subtext1
+  property color text: _neutrals.text
+  property color highlight: _neutrals.highlight
+
+  Behavior on foam { ColorAnimation { duration: root.colorTransition } }
+  Behavior on cream { ColorAnimation { duration: root.colorTransition } }
+  Behavior on base { ColorAnimation { duration: root.colorTransition } }
+  Behavior on tea { ColorAnimation { duration: root.colorTransition } }
+  Behavior on subtext2 { ColorAnimation { duration: root.colorTransition } }
+  Behavior on subtext1 { ColorAnimation { duration: root.colorTransition } }
+  Behavior on text { ColorAnimation { duration: root.colorTransition } }
+  Behavior on highlight { ColorAnimation { duration: root.colorTransition } }
 
   readonly property list<color> accents: [
     strawberry, orange, lemon, leaf, mint, sky,

@@ -8,6 +8,7 @@ import qs.services
 import qs.modules.bar
 import qs.modules.notifications
 import qs.modules.launcher
+import qs.modules.transition
 
 ShellRoot {
   Component.onCompleted: Wallpaper.apply()
@@ -66,6 +67,10 @@ ShellRoot {
         topBar: topBar
         popups: topBar.popups
       }
+
+      ThemeTransitionOverlay {
+        targetScreen: screenScope.modelData
+      }
     }
   }
 
@@ -94,4 +99,5 @@ ShellRoot {
       ColorScheme.toggle();
     }
   }
+
 }

@@ -23,7 +23,7 @@ Singleton {
   }
 
   function toggle() {
-    setDark(!Theme.dark);
+    ThemeTransition.run(() => setDark(!Theme.dark));
   }
 
   function _apply(value) {

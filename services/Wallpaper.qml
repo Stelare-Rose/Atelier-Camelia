@@ -23,7 +23,7 @@ Singleton {
     setter.command = [
       "sh", "-c",
       "for i in $(seq 50); do awww query >/dev/null 2>&1 && break; sleep 0.2; done; "
-        + "awww img \"$1\" --transition-type grow --transition-duration 1 --transition-fps 60 --transition-step 2",
+        + "awww img \"$1\" --transition-type none",
       "sh", current
     ];
     setter.running = true;
