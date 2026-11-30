@@ -10,6 +10,7 @@ import qs.modules.notifications
 import qs.modules.launcher
 import qs.modules.transition
 import qs.modules.power
+import qs.modules.lock
 
 ShellRoot {
   Component.onCompleted: Wallpaper.apply()
@@ -110,6 +111,8 @@ ShellRoot {
 
   LauncherWindow {}
 
+  LockScreen {}
+
   IpcHandler {
     target: "launcher"
 
@@ -131,6 +134,16 @@ ShellRoot {
 
     function toggle(): void {
       ColorScheme.toggle();
+    }
+
+    function set(mode: string): void {
+      const value = mode === "dark";
+      if (value !== Theme.dark)
+      ThemeTransition.run(() => ColorScheme.setDark(value));
+    }
+
+    function get(): string {
+      return Theme.dark ? "dark" : "light";
     }
   }
 

@@ -38,5 +38,6 @@ The split is **services (state/logic, singletons)** vs. **modules + components (
 ## Conventions
 
 - Indentation is 2 spaces in QML files (note `flake.nix` uses tabs).
+- Comment sparingly, and only to explain *why* — intent, gotchas, non-obvious tradeoffs, or opaque values (e.g. a glyph escape). Don't add comments that restate what the code already says, and avoid section-label comments that just name the block below.
 - Services keep state in reactive properties and update arrays immutably (`Object.assign`/`map`/`filter`) so bindings re-fire — follow this pattern rather than mutating in place.
 - Runtime dependencies are external CLIs (see `readme.md`): `niri`, `brightnessctl`, `ddcutil`, `upower`, pipewire/wireplumber, `libqalculate`, `cliphist`, `wl-clipboard`, `dconf`, plus `intel-gpu-tools`/`nvidia-smi`. New system interactions should go through a service, not inline in a UI component.

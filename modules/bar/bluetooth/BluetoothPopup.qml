@@ -18,6 +18,15 @@ BarPopup {
       return a.paired ? -1 : 1;
     return (a.name ?? "").localeCompare(b.name ?? "");
   })
+  onVisibleChanged: {
+    if (!adapter)
+    return;
+    adapter.discovering = visible && enabled;
+  }
+  onEnabledChanged: {
+    if (adapter && visible)
+    adapter.discovering = enabled;
+  }
 
   ColumnLayout {
     width: 300
