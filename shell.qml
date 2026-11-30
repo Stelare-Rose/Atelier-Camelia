@@ -9,6 +9,7 @@ import qs.modules.bar
 import qs.modules.notifications
 import qs.modules.launcher
 import qs.modules.transition
+import qs.modules.power
 
 ShellRoot {
   Component.onCompleted: Wallpaper.apply()
@@ -23,7 +24,7 @@ ShellRoot {
       Bar {
         id: topBar
         screen: screenScope.modelData
-        edge: Bar.Top
+        edge: Edges.Top
 
         Item {
           Layout.fillWidth: true
@@ -56,20 +57,53 @@ ShellRoot {
       Bar {
         id: bottomBar
         screen: screenScope.modelData
-        edge: Bar.Bottom
+        edge: Edges.Bottom
 
-        Text { text: "bottom"; color: Theme.foreground }
+        Item {
+          Layout.fillWidth: true
+          Layout.fillHeight: true
+
+          Row {
+            anchors.left: parent.left
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: Theme.barSpacing
+
+            NetworkItem {
+              anchors.verticalCenter: parent.verticalCenter
+            }
+
+            BluetoothItem {
+              anchors.verticalCenter: parent.verticalCenter
+            }
+
+            Tray {
+              anchors.verticalCenter: parent.verticalCenter
+            }
+          }
+
+          HorologiumItem {
+            anchors.centerIn: parent
+          }
+
+          MediaItem {
+            anchors.right: parent.right
+            anchors.verticalCenter: parent.verticalCenter
+          }
+        }
       }
 
       NotificationPopups {
         screen: screenScope.modelData
         visible: screenScope.modelData.name === Niri.focusedOutput
-        topBar: topBar
-        popups: topBar.popups
       }
 
       ThemeTransitionOverlay {
         targetScreen: screenScope.modelData
+      }
+
+      PowerMenu {
+        screen: screenScope.modelData
+        focused: screenScope.modelData.name === Niri.focusedOutput
       }
     }
   }

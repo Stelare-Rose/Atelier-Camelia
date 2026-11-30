@@ -3,16 +3,23 @@ import Quickshell
 import Quickshell.Wayland
 import qs.config
 
-// A card that drops down below a widget in the top bar.
+// A card that drops out from a widget in a bar. It figures out which edge its
+// bar is docked to and positions itself accordingly: dropping down from a top
+// bar, rising from a bottom bar, or sliding out sideways from a left/right bar.
 // Opens while the widget (triggerHovered) or the card itself is hovered,
 // and closes shortly after both are left. Put the content inside it;
 // the card sizes itself to fit.
 PanelWindow {
   id: root
 
+  // Where the card lines up with the anchor widget along the bar.
+  // Auto picks the inward direction based on which half of the bar the widget is on.
+  enum Align { Start, Center, End, Auto }
+
   required property Item anchorItem
   property bool triggerHovered: false
   property int padding: Theme.barSidePadding * 2
+  property int align: BarPopup.Align.Auto
 
   default property alias content: contentArea.data
 
@@ -25,18 +32,52 @@ PanelWindow {
   // True while open, and for the length of the fade-out after closing
   readonly property bool shown: open || fadeTimer.running
 
-  // Bottom edge of the card in screen coordinates, for things that stack below it
-  readonly property real bottom: margins.top + shadowRoom + card.height
-
   readonly property int shadowRoom: Theme.shadowBlurMax + Theme.shadowOffset
   readonly property var barWindow: anchorItem.QsWindow.window
   readonly property bool wantsOpen: triggerHovered || hovered || keyboardGrabbed
 
-  // mapToItem() isn't reactive, so this is recomputed when the anchor moves or resizes
-  property real anchorRight: 0
+  // The bar's docked edge drives every direction decision below
+  readonly property int edge: barWindow?.edge ?? Edges.Top
+  readonly property bool vertical: edge === Edges.Left || edge === Edges.Right
+
+  // mapToItem() isn't reactive, so the anchor rect is recomputed when the anchor moves or resizes
+  property rect anchorRect: Qt.rect(0, 0, 0, 0)
+
+  // Extent available/used along the bar (parallel axis)
+  readonly property real axisStart: vertical ? anchorRect.y : anchorRect.x
+  readonly property real axisLength: vertical ? anchorRect.height : anchorRect.width
+  readonly property real cardLength: vertical ? card.height : card.width
+  readonly property real screenLength: vertical ? (barWindow?.height ?? 0) : (barWindow?.width ?? 0)
+
+  readonly property int resolvedAlign: {
+    if (align !== BarPopup.Align.Auto)
+      return align;
+    return (axisStart + axisLength / 2) > screenLength / 2 ? BarPopup.Align.End : BarPopup.Align.Start;
+  }
+
+  // The card's leading screen coordinate along the bar, before clamping
+  readonly property real desiredPos: {
+    switch (resolvedAlign) {
+      case BarPopup.Align.End: return axisStart + axisLength - cardLength;
+      case BarPopup.Align.Center: return axisStart + axisLength / 2 - cardLength / 2;
+      default: return axisStart; // Start
+    }
+  }
+
+  // Keep the whole card on-screen even for widgets near the far end
+  readonly property real pos: Math.max(Theme.barMargin,
+    Math.min(desiredPos, screenLength - Theme.barMargin - cardLength))
+
+  // Flush against the inner edge of the bar
+  readonly property real perpMargin: (barWindow?.size ?? 0) - shadowRoom
+  readonly property real parallelMargin: pos - shadowRoom
+
+  // Far edge of the card along the perpendicular axis, for things that stack past it
+  readonly property real bottom: perpMargin + shadowRoom + card.height
 
   function updateAnchor() {
-    anchorRight = anchorItem.mapToItem(null, anchorItem.width, 0).x;
+    const point = anchorItem.mapToItem(null, 0, 0);
+    anchorRect = Qt.rect(point.x, point.y, anchorItem.width, anchorItem.height);
   }
 
   function grabKeyboard() {
@@ -49,13 +90,21 @@ PanelWindow {
 
   screen: barWindow?.screen ?? null
 
+  // Perpendicular edge = the bar's edge; parallel axis always anchored at its start
+  // (left/top) and positioned via the clamped margin, so alignment is just maths.
   anchors {
-    top: true
-    right: true
+    top: edge === Edges.Top || vertical
+    bottom: edge === Edges.Bottom
+    left: edge === Edges.Left || !vertical
+    right: edge === Edges.Right
   }
 
-  margins.top: (barWindow?.size ?? 0) - shadowRoom
-  margins.right: (barWindow?.width ?? 0) - anchorRight - shadowRoom
+  margins {
+    top: vertical ? parallelMargin : (edge === Edges.Top ? perpMargin : 0)
+    bottom: edge === Edges.Bottom ? perpMargin : 0
+    left: vertical ? (edge === Edges.Left ? perpMargin : 0) : parallelMargin
+    right: edge === Edges.Right ? perpMargin : 0
+  }
 
   implicitWidth: card.width + shadowRoom * 2
   implicitHeight: card.height + shadowRoom * 2
@@ -105,13 +154,10 @@ PanelWindow {
   Connections {
     target: root.anchorItem
 
-    function onXChanged() {
-      root.updateAnchor();
-    }
-
-    function onWidthChanged() {
-      root.updateAnchor();
-    }
+    function onXChanged() { root.updateAnchor(); }
+    function onYChanged() { root.updateAnchor(); }
+    function onWidthChanged() { root.updateAnchor(); }
+    function onHeightChanged() { root.updateAnchor(); }
   }
 
   Timer {
@@ -148,9 +194,14 @@ PanelWindow {
       NumberAnimation { duration: Theme.revealDuration; easing.type: Easing.OutCubic }
     }
 
+    // Emerge from under the bar: the offset points back toward the bar's edge
     transform: Translate {
-      y: root.open ? 0 : -8
+      x: root.open ? 0 : (root.edge === Edges.Left ? -8 : root.edge === Edges.Right ? 8 : 0)
+      y: root.open ? 0 : (root.edge === Edges.Top ? -8 : root.edge === Edges.Bottom ? 8 : 0)
 
+      Behavior on x {
+        NumberAnimation { duration: Theme.revealDuration; easing.type: Easing.OutCubic }
+      }
       Behavior on y {
         NumberAnimation { duration: Theme.revealDuration; easing.type: Easing.OutCubic }
       }

@@ -3,16 +3,15 @@ import Quickshell
 import Quickshell.Wayland
 import qs.config
 import qs.services
-import qs.modules.bar
 
 PanelWindow {
   id: root
 
-  // Bar the notifications stay below; optional
-  property Bar topBar: null
+  // Top bar on this screen, found via the registry (no manual wiring from shell.qml)
+  readonly property var topBar: Panels.topBarOn(screen?.name ?? "")
 
   // Popups the notifications stack below while they're open
-  property var popups: []
+  readonly property var popups: topBar?.popups ?? []
 
   readonly property int shadowRoom: Theme.shadowBlurMax + Theme.shadowOffset
 

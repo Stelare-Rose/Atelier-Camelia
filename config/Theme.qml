@@ -88,6 +88,7 @@ Singleton {
   readonly property int hideDelay: 400
 
   readonly property string fontSans: "Nunito"
+  readonly property string fontHeading: "Fredoka"
   readonly property string fontMono: "MonaspiceNe Nerd Font Propo"
 
   readonly property int sizeSmall: 12
@@ -151,6 +152,13 @@ Singleton {
 
   function shade(color, amount) {
     return dark ? Qt.lighter(color, 1 + amount) : Qt.darker(color, 1 + amount);
+  }
+
+  // Resolve a palette name (e.g. "Lemon", "Sky" from external data) to its accent
+  function accentByName(name) {
+    if (!name)
+      return accent;
+    return root[name.toLowerCase()] ?? accent;
   }
 }
 

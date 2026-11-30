@@ -25,6 +25,7 @@
           qt6.qt5compat                          
           qt6.qtsvg                          
           qt6.qtwayland                         
+          claude-code
 				];
 			shellHook = "tmux -L Camelia new-session -A -s Camelia";
 			};

@@ -29,4 +29,15 @@ Singleton {
     const digits = value < 10 && unit > 0 ? 1 : 0;
     return value.toFixed(digits) + " " + units[unit];
   }
+
+  // Elapsed time as "h:mm:ss" (or "m:ss" under an hour)
+  function duration(seconds) {
+    const total = Math.max(0, Math.floor(seconds));
+    const h = Math.floor(total / 3600);
+    const m = Math.floor((total % 3600) / 60);
+    const s = total % 60;
+    const pad = value => String(value).padStart(2, "0");
+
+    return h > 0 ? h + ":" + pad(m) + ":" + pad(s) : m + ":" + pad(s);
+  }
 }

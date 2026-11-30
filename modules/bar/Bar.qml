@@ -4,16 +4,11 @@ import Quickshell.Wayland
 import QtQuick.Effects
 import qs.config
 import qs.components
+import qs.services
 
 PanelWindow {
   id: root
 
-  enum Edge {
-    Top,
-    Bottom,
-    Left,
-    Right
-  }
   property bool keepOpen: false
 
   property var popups: []
@@ -38,9 +33,11 @@ PanelWindow {
     }
   }
 
+  // Pin is global (middle-click or the `bars togglePinned` IPC), so every bar
+  // reveals together and nothing reads a stale per-bar flag.
+  readonly property bool pinned: Panels.pinned
 
-  property bool pinned: false
-  property int edge: Bar.Top
+  property int edge: Edges.Top
   property bool autoHide: true
 
   property int thickness: Theme.barThickness
@@ -60,8 +57,11 @@ PanelWindow {
 
   default property alias content: surface.content
 
-  readonly property bool vertical: edge === Bar.Left || edge === Bar.Right
+  readonly property bool vertical: edge === Edges.Left || edge === Edges.Right
   property bool revealed: !autoHide
+
+  Component.onCompleted: Panels.register(root)
+  Component.onDestruction: Panels.unregister(root)
 
   // How far the surface is pushed off-screen
 
@@ -73,10 +73,10 @@ PanelWindow {
   }
 
   anchors {
-    top: edge !== Bar.Bottom
-    bottom: edge !== Bar.Top
-    left: edge !== Bar.Right
-    right: edge !== Bar.Left
+    top: edge !== Edges.Bottom
+    bottom: edge !== Edges.Top
+    left: edge !== Edges.Right
+    right: edge !== Edges.Left
   }
 
   property real offset: revealed ? 0 : size + shadowRoom
@@ -108,8 +108,8 @@ PanelWindow {
 
     width: root.vertical ? Theme.triggerSize : parent.width
     height: root.vertical ? parent.height : Theme.triggerSize
-    x: root.edge === Bar.Right ? parent.width - width : 0
-    y: root.edge === Bar.Bottom ? parent.height - height : 0
+    x: root.edge === Edges.Right ? parent.width - width : 0
+    y: root.edge === Edges.Bottom ? parent.height - height : 0
   }
 
   HoverHandler {
@@ -127,7 +127,7 @@ PanelWindow {
 
   TapHandler {
     acceptedButtons: Qt.MiddleButton
-    onTapped: root.pinned = !root.pinned
+    onTapped: Panels.pinned = !Panels.pinned
   }
 
   Timer {
@@ -140,31 +140,24 @@ PanelWindow {
 
     width: root.vertical ? root.thickness : parent.width - root.surfaceStart - root.surfaceEnd
     height: root.vertical ? parent.height - root.surfaceStart - root.surfaceEnd : root.thickness
-    x: root.vertical ? (root.edge === Bar.Right ? parent.width - width : 0) : root.surfaceStart
-    y: root.vertical ? root.surfaceStart : (root.edge === Bar.Bottom ? parent.height - height : 0) 
+    x: root.vertical ? (root.edge === Edges.Right ? parent.width - width : 0) : root.surfaceStart
+    y: root.vertical ? root.surfaceStart : (root.edge === Edges.Bottom ? parent.height - height : 0)
 
     transform: Translate {
-      x: root.edge === Bar.Left ? -root.offset : root.edge === Bar.Right ? root.offset : 0
-      y: root.edge === Bar.Top ? -root.offset : root.edge === Bar.Bottom ? root.offset : 0
+      x: root.edge === Edges.Left ? -root.offset : root.edge === Edges.Right ? root.offset : 0
+      y: root.edge === Edges.Top ? -root.offset : root.edge === Edges.Bottom ? root.offset : 0
     }
 
     Shadow {
       target: surface
-      offsetX: root.vertical ? (root.edge === Bar.Left ? Theme.shadowOffset : -Theme.shadowOffset) : 0
-      offsetY: root.vertical ? 0 : (root.edge === Bar.Top ? Theme.shadowOffset : -Theme.shadowOffset)
+      offsetX: root.vertical ? (root.edge === Edges.Left ? Theme.shadowOffset : -Theme.shadowOffset) : 0
+      offsetY: root.vertical ? 0 : (root.edge === Edges.Top ? Theme.shadowOffset : -Theme.shadowOffset)
     }
     BarSurface {
       id: surface
 
       anchors.fill: parent
       vertical: root.vertical
-      attachedEdge: {
-        switch (root.edge) {
-          case Bar.Top: return Edges.Top;
-          case Bar.Bottom: return Edges.Bottom;
-          case Bar.Left: return Edges.Left;
-          case Bar.Right: return Edges.Right;
-        }
-      }
+      attachedEdge: root.edge
     }
   }}
