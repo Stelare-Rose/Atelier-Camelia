@@ -24,7 +24,6 @@ ColumnLayout {
 
   spacing: 2
 
-  // The closed state: current choice plus a chevron
   Rectangle {
     Layout.fillWidth: true
     implicitHeight: root.itemHeight

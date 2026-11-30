@@ -144,7 +144,6 @@ PanelWindow {
         anchors.fill: parent
       }
 
-      // Greeter-style header: time, date, greeting
       Column {
         anchors {
           top: parent.top
@@ -178,7 +177,6 @@ PanelWindow {
         }
       }
 
-      // Uptime footer
       StyledText {
         anchors {
           left: parent.left

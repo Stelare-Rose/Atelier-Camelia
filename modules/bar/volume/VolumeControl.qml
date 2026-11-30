@@ -16,7 +16,6 @@ RowLayout {
 
   spacing: Theme.barSpacing
 
-  // Click the icon to mute
   StyledText {
     isMono: true
     text: {

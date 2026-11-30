@@ -43,7 +43,6 @@ Rectangle {
     onClicked: Niri.focusWorkspace(root.workspace)
   }
 
-  // Empty workspace: just a dot
   Rectangle {
     visible: root.empty
     anchors.centerIn: parent

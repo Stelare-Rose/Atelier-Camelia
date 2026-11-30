@@ -19,7 +19,6 @@ BarPopup {
     year = date.getFullYear();
   }
 
-  // Always open on the current month
   onOpenChanged: {
     if (open) {
       const today = new Date();
@@ -54,7 +53,6 @@ BarPopup {
       }
     }
 
-    // Header: < Month Year >
     RowLayout {
       Layout.fillWidth: true
 

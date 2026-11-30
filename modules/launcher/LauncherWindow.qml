@@ -141,7 +141,6 @@ PanelWindow {
         }
         spacing: Theme.barSpacing
 
-        // Search field
         Rectangle {
           Layout.fillWidth: true
           implicitHeight: 36

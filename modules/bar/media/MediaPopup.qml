@@ -30,7 +30,6 @@ BarPopup {
     width: 320
     spacing: Theme.barSpacing
 
-    // Empty state
     StyledText {
       Layout.fillWidth: true
       visible: root.player === null
@@ -38,7 +37,6 @@ BarPopup {
       color: Theme.muted
     }
 
-    // Header: album art + metadata
     RowLayout {
       Layout.fillWidth: true
       visible: root.player !== null
@@ -104,7 +102,6 @@ BarPopup {
       visible: root.player?.isPlaying ?? false
     }
 
-    // Transport controls
     RowLayout {
       Layout.fillWidth: true
       visible: root.player !== null

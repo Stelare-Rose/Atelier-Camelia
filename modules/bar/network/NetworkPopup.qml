@@ -7,11 +7,28 @@ import qs.services
 BarPopup {
   id: root
 
+  // Networks matching the search box, by SSID (case-insensitive)
+  readonly property var filtered: {
+    const query = searchField.text.trim().toLowerCase();
+    if (query === "")
+      return Network.networks;
+    return Network.networks.filter(n => n.ssid.toLowerCase().includes(query));
+  }
+
+  // Drop the search text whenever the popup closes, so it opens fresh.
+  // (A Connections, not onOpenChanged, so the instance's own handler survives.)
+  Connections {
+    target: root
+    function onOpenChanged() {
+      if (!root.open)
+        searchField.clear();
+    }
+  }
+
   ColumnLayout {
     width: 300
     spacing: Theme.barSpacing
 
-    // Header: title, rescan, radio toggle
     RowLayout {
       Layout.fillWidth: true
       spacing: Theme.barSpacing
@@ -37,7 +54,6 @@ BarPopup {
         }
       }
 
-      // Radio on/off switch
       Rectangle {
         visible: Network.wifiPresent
         implicitWidth: 36
@@ -66,7 +82,6 @@ BarPopup {
       }
     }
 
-    // Empty states
     StyledText {
       Layout.fillWidth: true
       visible: !Network.wifiPresent
@@ -81,7 +96,14 @@ BarPopup {
       color: Theme.muted
     }
 
-    // Network list
+    StyledTextField {
+      id: searchField
+
+      Layout.fillWidth: true
+      visible: Network.wifiPresent && Network.wifiEnabled
+      placeholder: "Search networks"
+    }
+
     Item {
       Layout.fillWidth: true
       Layout.preferredHeight: 260
@@ -92,7 +114,7 @@ BarPopup {
         id: list
 
         anchors.fill: parent
-        model: Network.networks
+        model: root.filtered
         spacing: 4
         boundsBehavior: Flickable.StopAtBounds
 
@@ -103,9 +125,15 @@ BarPopup {
           network: modelData
         }
       }
+
+      StyledText {
+        anchors.centerIn: parent
+        visible: list.count === 0 && searchField.text.trim() !== ""
+        text: "No matching networks"
+        color: Theme.muted
+      }
     }
 
-    // Last connection error
     StyledText {
       Layout.fillWidth: true
       visible: Network.lastError !== ""

@@ -40,6 +40,17 @@ Rectangle {
     id: rowHover
   }
 
+  // A failed attempt (wrong/missing saved password, or a stale profile) re-opens
+  // the password field so it can be re-entered without digging into nmcli.
+  Connections {
+    target: Network
+
+    function onLastErrorSsidChanged() {
+      if (Network.lastErrorSsid === root.network.ssid)
+        root.expanded = true;
+    }
+  }
+
   // Behind the content, so clicks on the name/icons fall through here while the
   // password field and forget button keep their own clicks.
   MouseArea {

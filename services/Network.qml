@@ -23,6 +23,8 @@ Singleton {
   // SSID currently being connected to, and the last failure (cleared on success)
   property string connecting: ""
   property string lastError: ""
+  // The SSID the last failure belongs to, so its row can re-prompt for a password
+  property string lastErrorSsid: ""
 
   // Set by the popup while it's open, to drive live rescans
   property bool listing: false
@@ -54,6 +56,7 @@ Singleton {
       return;
     connecting = ssid;
     lastError = "";
+    lastErrorSsid = "";
     connectProc.command = ["nmcli", "device", "wifi", "connect", ssid];
     connectProc.running = true;
   }
@@ -63,6 +66,7 @@ Singleton {
       return;
     connecting = ssid;
     lastError = "";
+    lastErrorSsid = "";
     connectProc.command = ["nmcli", "device", "wifi", "connect", ssid, "password", password];
     connectProc.running = true;
   }
@@ -232,8 +236,15 @@ Singleton {
       id: connectErr
     }
     onExited: (code, status) => {
+      const ssid = root.connecting;
       root.connecting = "";
-      root.lastError = code === 0 ? "" : (connectErr.text.trim() || "Connection failed");
+      if (code === 0) {
+        root.lastError = "";
+        root.lastErrorSsid = "";
+      } else {
+        root.lastError = connectErr.text.trim() || "Connection failed";
+        root.lastErrorSsid = ssid;
+      }
       root.refresh();
     }
   }

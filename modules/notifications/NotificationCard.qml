@@ -26,7 +26,6 @@ Item {
   // How far the card must be swiped (as a fraction of its width) to dismiss it
   readonly property real swipeThreshold: 0.35
 
-  // Swipe feel
   readonly property real heldScale: 0.97 // size while pressed / dragged
   readonly property real maxTilt: 4 // degrees of rotation at a full-width swipe
 

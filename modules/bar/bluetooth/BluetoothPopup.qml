@@ -23,7 +23,6 @@ BarPopup {
     width: 300
     spacing: Theme.barSpacing
 
-    // Header: title, rescan, radio toggle
     RowLayout {
       Layout.fillWidth: true
       spacing: Theme.barSpacing
@@ -52,7 +51,6 @@ BarPopup {
         }
       }
 
-      // Radio on/off switch
       Rectangle {
         visible: root.adapter !== null
         implicitWidth: 36
@@ -84,7 +82,6 @@ BarPopup {
       }
     }
 
-    // Empty states
     StyledText {
       Layout.fillWidth: true
       visible: root.adapter === null
@@ -99,7 +96,6 @@ BarPopup {
       color: Theme.muted
     }
 
-    // Device list
     Item {
       Layout.fillWidth: true
       Layout.preferredHeight: 260

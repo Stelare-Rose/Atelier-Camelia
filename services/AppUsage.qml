@@ -24,7 +24,6 @@ Singleton {
     path: Quickshell.statePath("app-usage.json")
     blockLoading: true
 
-    // Save whenever the counts change
     onAdapterUpdated: writeAdapter()
 
     // First run: create the file

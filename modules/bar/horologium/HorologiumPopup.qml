@@ -31,7 +31,6 @@ BarPopup {
       elide: Text.ElideRight
     }
 
-    // Project
     RowLayout {
       Layout.fillWidth: true
       visible: Horologium.active
@@ -60,7 +59,6 @@ BarPopup {
       }
     }
 
-    // Tags
     RowLayout {
       Layout.fillWidth: true
       visible: Horologium.active
@@ -120,7 +118,6 @@ BarPopup {
       }
     }
 
-    // Started
     RowLayout {
       Layout.fillWidth: true
       visible: Horologium.active
@@ -137,7 +134,6 @@ BarPopup {
       }
     }
 
-    // Elapsed (live)
     RowLayout {
       Layout.fillWidth: true
       visible: Horologium.active
@@ -154,7 +150,6 @@ BarPopup {
       }
     }
 
-    // Content hash (fingerprint)
     ColumnLayout {
       Layout.fillWidth: true
       visible: Horologium.active && Horologium.fingerprint !== ""

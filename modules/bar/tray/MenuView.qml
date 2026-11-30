@@ -65,7 +65,6 @@ Rectangle {
         width: column.width
         implicitHeight: modelData.isSeparator ? 9 : 28
 
-        // Separator
         Rectangle {
           anchors.verticalCenter: parent.verticalCenter
           anchors.left: parent.left
@@ -75,7 +74,6 @@ Rectangle {
           color: Theme.border
         }
 
-        // Entry row
         Rectangle {
           anchors.fill: parent
           visible: !entry.modelData.isSeparator
@@ -120,7 +118,6 @@ Rectangle {
             }
             spacing: 8
 
-            // Check / radio indicator
             StyledText {
               anchors.verticalCenter: parent.verticalCenter
               isMono: true
@@ -153,7 +150,6 @@ Rectangle {
             }
           }
 
-          // Submenu chevron
           StyledText {
             id: chevron
             anchors.verticalCenter: parent.verticalCenter

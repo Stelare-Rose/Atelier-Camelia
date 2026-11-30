@@ -15,7 +15,6 @@ Scope {
   readonly property string backend: builtIn ? "backlight" : (bus >= 0 ? "ddc" : "")
   readonly property bool available: backend !== "" && _loaded
 
-  // 0 to 1
   property real brightness: 0
 
   property real _max: 100

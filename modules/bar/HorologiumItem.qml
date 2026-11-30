@@ -50,7 +50,6 @@ Row {
     text: Format.duration((clock.date.getTime() - Horologium.startMs) / 1000)
   }
 
-  // Project + tag dots
   Row {
     anchors.verticalCenter: parent.verticalCenter
     visible: root.active
