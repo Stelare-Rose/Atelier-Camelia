@@ -12,8 +12,17 @@ Singleton {
   // Every Bar currently on screen; bars add/remove themselves on load/destruction
   property var bars: []
 
-  // Global pin: while true, no bar auto-hides
-  property bool pinned: false
+  // Bitmask of edges (Edges.Top/Bottom/Left/Right) whose bars are pinned open.
+  // Pinning is per-edge so middle-clicking a bar locks only that bar.
+  property int pinnedEdges: 0
+
+  function isPinned(edge) {
+    return (pinnedEdges & edge) !== 0;
+  }
+
+  function togglePinned(edge) {
+    pinnedEdges = pinnedEdges & edge ? pinnedEdges & ~edge : pinnedEdges | edge;
+  }
 
   function register(bar) {
     if (!bars.includes(bar))
@@ -36,7 +45,9 @@ Singleton {
     target: "bars"
 
     function togglePinned(): void {
-      root.pinned = !root.pinned;
+      // No edge from IPC: toggle all registered edges together
+      const edges = root.bars.reduce((mask, bar) => mask | bar.edge, 0);
+      root.pinnedEdges = root.pinnedEdges ? 0 : edges;
     }
   }
 }

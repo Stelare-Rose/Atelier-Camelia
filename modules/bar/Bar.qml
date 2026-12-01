@@ -33,9 +33,9 @@ PanelWindow {
     }
   }
 
-  // Pin is global (middle-click or the `bars togglePinned` IPC), so every bar
-  // reveals together and nothing reads a stale per-bar flag.
-  readonly property bool pinned: Panels.pinned
+  // Pinned per edge: middle-clicking a bar locks only that bar open; the
+  // `bars togglePinned` IPC still toggles every bar together.
+  readonly property bool pinned: Panels.isPinned(edge)
 
   property int edge: Edges.Top
   property bool autoHide: true
@@ -127,7 +127,7 @@ PanelWindow {
 
   TapHandler {
     acceptedButtons: Qt.MiddleButton
-    onTapped: Panels.pinned = !Panels.pinned
+    onTapped: Panels.togglePinned(root.edge)
   }
 
   Timer {
