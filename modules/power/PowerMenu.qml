@@ -23,6 +23,14 @@ PanelWindow {
   readonly property string userName: Quickshell.env("USER") || "there"
   property real uptimeSeconds: 0
 
+  readonly property var options: [
+    { icon: "\u{F033E}", label: "Lock", action: () => { Power.hide(); Lock.lock(); } }, // lock
+    { icon: "\u{F0343}", label: "Close Niri", action: () => Power.quitNiri() },          // logout
+    { icon: "\u{F0425}", label: "Shut Down", action: () => Power.shutdown() },           // power
+    { icon: "\u{F0709}", label: "Restart", action: () => Power.restart() }               // restart
+  ]
+  property int selectedIndex: 0
+
   function greeting() {
     const hour = clock.date.getHours();
     if (hour < 5) return "Good night";
@@ -73,6 +81,7 @@ PanelWindow {
     if (open) {
       fadeTimer.stop();
       uptimeView.reload();
+      selectedIndex = 0;
     } else {
       fadeTimer.restart();
     }
@@ -83,11 +92,23 @@ PanelWindow {
     interval: Theme.revealDuration
   }
 
-  // Escape cancels (only the focused output grabs the keyboard)
+  // Keyboard nav (only the focused output grabs the keyboard): up/down or k/j
+  // move the selection, Enter runs it, Escape cancels.
   Item {
     anchors.fill: parent
     focus: root.open && root.focused
+
     Keys.onEscapePressed: Power.hide()
+    Keys.onUpPressed: root.selectedIndex = (root.selectedIndex - 1 + root.options.length) % root.options.length
+    Keys.onDownPressed: root.selectedIndex = (root.selectedIndex + 1) % root.options.length
+    Keys.onReturnPressed: root.options[root.selectedIndex].action()
+    Keys.onEnterPressed: root.options[root.selectedIndex].action()
+    Keys.onPressed: event => {
+      if (event.key === Qt.Key_K)
+        root.selectedIndex = (root.selectedIndex - 1 + root.options.length) % root.options.length;
+      else if (event.key === Qt.Key_J)
+        root.selectedIndex = (root.selectedIndex + 1) % root.options.length;
+    }
   }
 
   // Dim scrim over the whole screen; clicking it cancels
@@ -194,24 +215,23 @@ PanelWindow {
         spacing: Theme.barSpacing
 
         Repeater {
-          model: [
-            { icon: "\u{F0343}", label: "Close Niri", action: () => Power.quitNiri() }, // logout
-            { icon: "\u{F0425}", label: "Shut Down", action: () => Power.shutdown() },   // power
-            { icon: "\u{F0709}", label: "Restart", action: () => Power.restart() }       // restart
-          ]
+          model: root.options
 
           delegate: Rectangle {
             id: option
 
             required property var modelData
+            required property int index
+            readonly property bool active: optionHover.hovered || root.selectedIndex === index
 
             width: parent.width
             height: 48
             radius: Theme.workspaceRadius
-            color: optionHover.hovered ? Theme.shade(Theme.background, 0.12) : "transparent"
+            color: active ? Qt.alpha(Theme.accent, 0.15) : "transparent"
 
             HoverHandler {
               id: optionHover
+              onHoveredChanged: if (hovered) root.selectedIndex = option.index
             }
 
             MouseArea {
