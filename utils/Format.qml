@@ -30,6 +30,17 @@ Singleton {
     return value.toFixed(digits) + " " + units[unit];
   }
 
+  // Coarse remaining time as "2h 15m" (or "15m" under an hour)
+  function remaining(seconds) {
+    const total = Math.max(0, Math.floor(seconds));
+    const h = Math.floor(total / 3600);
+    const m = Math.floor((total % 3600) / 60);
+
+    if (h > 0)
+      return h + "h " + m + "m";
+    return m + "m";
+  }
+
   // Elapsed time as "h:mm:ss" (or "m:ss" under an hour)
   function duration(seconds) {
     const total = Math.max(0, Math.floor(seconds));
