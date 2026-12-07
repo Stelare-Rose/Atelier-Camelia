@@ -18,7 +18,7 @@ Singleton {
   property string projectName: ""
   property string projectColor: "" // palette name, e.g. "Lemon"; "" if none
   property var tags: []             // [{ name, color }], color a palette name or ""
-  property string fingerprint: ""   // content hash (kept as text — exceeds JS int range)
+  property string hash: ""   // content hash (kept as text — exceeds JS int range)
 
   // Tag name/color lists are joined with the unit-separator so values can't
   // collide with the separator; each color cell is itself a JSON array of names.
@@ -57,7 +57,6 @@ Singleton {
       tags = [];
       projectName = "";
       projectColor = "";
-      fingerprint = "";
       return;
     }
 
@@ -66,7 +65,6 @@ Singleton {
     startMs = Number(row.start) || 0;
     projectName = row.project ?? "";
     projectColor = _firstColor(row.project_color);
-    fingerprint = row.fingerprint ?? "";
 
     const names = row.tag_names ? String(row.tag_names).split("\x1f") : [];
     const colors = row.tag_colors ? String(row.tag_colors).split("\x1f") : [];
@@ -78,12 +76,19 @@ Singleton {
     active = true;
   }
 
+  function _parseHash(text){
+    hash = text.split(": ")[1].trim().replace(/\x1b\[[0-9;]*m/g, "")
+  }
+
   Timer {
     interval: 3000
     running: true
     repeat: true
     triggeredOnStart: true
-    onTriggered: query.running = true
+    onTriggered: { 
+      query.running = true
+      queryHash.running = true;
+    }
   }
 
   Process {
@@ -91,6 +96,14 @@ Singleton {
     command: ["sqlite3", "-readonly", "-json", root.dbPath, root._query]
     stdout: StdioCollector {
       onStreamFinished: root._parse(text)
+    }
+  }
+
+  Process {
+    id: queryHash
+    command: ["horologium", "hash"]
+    stdout: StdioCollector {
+      onStreamFinished: root._parseHash(text)
     }
   }
 }

@@ -153,7 +153,7 @@ BarPopup {
 
     ColumnLayout {
       Layout.fillWidth: true
-      visible: Horologium.active && Horologium.fingerprint !== ""
+      visible: Horologium.active && Horologium.hash !== ""
       spacing: 2
 
       StyledText {
@@ -163,7 +163,7 @@ BarPopup {
 
       StyledText {
         Layout.fillWidth: true
-        text: Horologium.fingerprint
+        text: Horologium.hash
         isMono: true
         font.pixelSize: Theme.sizeSmall
         color: Theme.muted
