@@ -33,9 +33,9 @@ PanelWindow {
     }
   }
 
-  // Pinned per edge: middle-clicking a bar locks only that bar open; the
+  // Pinned per bar: middle-clicking a bar locks only that bar open; the
   // `bars togglePinned` IPC still toggles every bar together.
-  readonly property bool pinned: Panels.isPinned(edge)
+  readonly property bool pinned: Panels.isPinned(screen?.name, edge)
 
   property int edge: Edges.Top
   property bool autoHide: true
@@ -127,7 +127,7 @@ PanelWindow {
 
   TapHandler {
     acceptedButtons: Qt.MiddleButton
-    onTapped: Panels.togglePinned(root.edge)
+    onTapped: Panels.togglePinned(root.screen?.name, root.edge)
   }
 
   Timer {

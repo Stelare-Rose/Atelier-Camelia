@@ -12,16 +12,22 @@ Singleton {
   // Every Bar currently on screen; bars add/remove themselves on load/destruction
   property var bars: []
 
-  // Bitmask of edges (Edges.Top/Bottom/Left/Right) whose bars are pinned open.
-  // Pinning is per-edge so middle-clicking a bar locks only that bar.
-  property int pinnedEdges: 0
+  // Keys ("<screen>:<edge>") of bars pinned open. Keyed by screen as well as
+  // edge, so middle-clicking a bar locks only that bar, not its twins on other
+  // monitors.
+  property var pinned: []
 
-  function isPinned(edge) {
-    return (pinnedEdges & edge) !== 0;
+  function _key(screenName, edge) {
+    return screenName + ":" + edge;
   }
 
-  function togglePinned(edge) {
-    pinnedEdges = pinnedEdges & edge ? pinnedEdges & ~edge : pinnedEdges | edge;
+  function isPinned(screenName, edge) {
+    return pinned.includes(_key(screenName, edge));
+  }
+
+  function togglePinned(screenName, edge) {
+    const key = _key(screenName, edge);
+    pinned = pinned.includes(key) ? pinned.filter(k => k !== key) : pinned.concat([key]);
   }
 
   function register(bar) {
@@ -45,9 +51,8 @@ Singleton {
     target: "bars"
 
     function togglePinned(): void {
-      // No edge from IPC: toggle all registered edges together
-      const edges = root.bars.reduce((mask, bar) => mask | bar.edge, 0);
-      root.pinnedEdges = root.pinnedEdges ? 0 : edges;
+      // No bar from IPC: toggle every bar on every screen together
+      root.pinned = root.pinned.length ? [] : root.bars.map(bar => root._key(bar.screen?.name, bar.edge));
     }
   }
 }
